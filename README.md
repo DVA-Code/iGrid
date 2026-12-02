@@ -123,4 +123,8 @@ Field-check the meter-to-bus assignments, compare modeled thermal response again
 
 iGrid provides a common measurement record for three questions about the campus grid: how the main transformer responds to loading, when buildings draw energy, and where that demand appears on the study network. The strongest next result would be a quantified comparison between those estimates and independent field observations.
 
+## Copyright and reuse
+
+Original iGrid materials are published with all rights reserved. Copying protected material into another project, redistributing it, or selling it requires prior written permission unless an existing license or applicable law permits the use. The notice explains earlier MIT grants and third-party rights. [Read the full permissions notice](LICENSE).
+
 [Visit the dashboard](https://gmlab.ku.edu.np/system/) · [Grid Modernization Laboratory](https://gmlab.ku.edu.np/) · [License](LICENSE)

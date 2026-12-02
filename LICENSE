@@ -1,21 +1,29 @@
-MIT License
+iGrid copyright and permissions
 
-Copyright (c) 2026 DVA-Code
+Copyright (c) 2026 DVA-Code. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This notice applies from the first revision containing it to original iGrid
+code, documentation and artwork to the extent DVA-Code holds the rights.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Copying, modifying, redistributing, sublicensing, selling or offering covered
+material for sale requires the copyright holder's prior written permission.
+This includes incorporating protected portions into another product, whether
+under the iGrid name or a different name. Passing off copied project work as
+your own is prohibited. Requests for permission may be directed to DVA-Code.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Visitors may use the public dashboard as provided. GitHub and its users retain
+the permissions granted under GitHub's Terms of Service, including viewing
+and forking this public repository on GitHub. Applicable legal exceptions and
+limitations continue to apply. Independently written software may implement
+similar ideas, methods or functionality.
+
+Earlier grants remain effective under their original terms. In particular,
+copies obtained under the MIT License may continue to be used and distributed
+under that license, subject to its notice requirements. Third-party materials
+remain subject to their respective licenses and ownership notices.
+
+The rights holder may investigate suspected infringement, request removal of
+unauthorized copies and pursue remedies available under applicable law.
+For material hosted on GitHub, the rights holder or an authorized agent may
+submit a good-faith copyright complaint through GitHub's DMCA process.
+GitHub reviews complaints under its own policies.
