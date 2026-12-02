@@ -3,7 +3,6 @@ import { useParams } from 'react-router-dom'
 import { SourceBadge } from '@/components/ui/ui'
 import { Sparkline, TsiScale } from '@/components/ui/viz'
 import { computeEnergy } from '@/lib/models/energy'
-import { INVERTER_REPORTED } from '@/lib/models/inverter'
 import { computeThermal } from '@/lib/models/thermal'
 import { projectById } from '@/lib/projects.config'
 import { useStore } from '@/lib/store'
@@ -33,7 +32,7 @@ export default function Embed() {
     <div ref={ref} className="min-h-0 bg-bg p-4 text-ink">
       <div className="flex items-center justify-between gap-2">
         <div className="text-[13px] font-semibold">{p.concept}</div>
-        <SourceBadge tag={p.id === 'inverter' ? 'REPORTED' : status} />
+        <SourceBadge tag={status} />
       </div>
       {p.id === 'thermal' && (<>
         <div className="mt-2 flex items-baseline gap-2"><span className="num text-[32px] font-semibold">{thermal.tsiRaw.toFixed(2)}</span><span className="font-medium" style={{ color: cat.color }}>{cat.label}</span></div>
@@ -44,16 +43,8 @@ export default function Embed() {
         <div className="mt-2 flex items-baseline gap-2"><span className="num text-[32px] font-semibold">{energy.pKw.toFixed(0)}</span><span className="text-ink3">kW</span><span className="ml-auto num text-[13px] text-ink2">CUF {energy.cuf?.toFixed(1)} %</span></div>
         <Sparkline data={series} color="rgb(var(--teal))" height={48} className="mt-3" />
       </>)}
-      {p.id === 'inverter' && (
-        <div className="mt-3 grid grid-cols-3 gap-3 text-[12px]">
-          <div><div className="text-ink3">No load</div><div className="num text-[20px] font-semibold">{R(INVERTER_REPORTED.noLoadV)} V</div></div>
-          <div><div className="text-ink3">1 kΩ load</div><div className="num text-[20px] font-semibold">{INVERTER_REPORTED.loadedV} V</div></div>
-          <div><div className="text-ink3">Filter THD</div><div className="num text-[20px] font-semibold">{INVERTER_REPORTED.thdFilter} %</div></div>
-        </div>
-      )}
       <a href={full} target="_blank" rel="noreferrer" className="mt-3 inline-block text-[12.5px] font-medium text-steel hover:underline">Open full dashboard ↗</a>
       <div className="mt-1 text-[10.5px] text-ink3">Grid Modernization Laboratory · Kathmandu University</div>
     </div>
   )
 }
-const R = (v: number) => v

@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { classifyTsi, computeThermal, currentImbalance, equivalentCurrentSquared, tsi } from './thermal'
 import { activePowerKw, apparentPowerKva, computeEnergy, cuf, integrateEnergyKwh, loadingPercent, peakOffPeak, vuf } from './energy'
-import {
-  coulombStep, controllerState, derived, filterPeriod, lcCutoff, periodBridgeWave, PROTOTYPE_PRESET,
-  rms, rmsSpectrum, simulateSpwm, thdFromDbc, thdFromSpectrum,
-} from './inverter'
 
 const ref = { va: 235, vb: 238, vc: 236, ia: 200, ib: 220, ic: 180 }
 
@@ -82,49 +78,5 @@ describe('energy analytics', () => {
     const r = peakOffPeak([{ p: 3 }, { p: 9 }, { p: 1 }])!
     expect(r.peakIndex).toBe(1)
     expect(r.offIndex).toBe(2)
-  })
-})
-
-describe('inverter engine', () => {
-  it('reported calculations', () => {
-    expect(derived.carrierHz).toBeCloseTo(31372.549, 2)
-    expect(derived.fundamentalHz).toBeCloseTo(50.04, 2)
-    expect(derived.deadTimeFormulaUs).toBeCloseTo(2.5, 9)
-    expect(lcCutoff(250e-6, 1e-6)).toBeCloseTo(10065.84, 1)
-    expect(thdFromDbc([-31.2, -31.2, -39.6, -37.4, -48.4, -32.4, -44, -34.4, -45.2])).toBeCloseTo(5.32, 1)
-    expect(derived.thdTransformerRecomputed).toBeCloseTo(34.31, 1)
-    expect(derived.cg * 1e9).toBeCloseTo(5.575, 2)
-    expect(derived.chargeErrorC).toBeCloseTo(9.4e-3, 9)
-  })
-  it('SPWM bridge is 3-level and never shoots through', () => {
-    const s = simulateSpwm({ ...PROTOTYPE_PRESET, fCarrier: 1000, deadTimeUs: 20 }, 0, 0.02, 20000)
-    const levels = new Set(s.map((x) => x.vab))
-    expect([...levels].every((v) => [12, 0, -12].includes(v))).toBe(true)
-    expect(s.every((x) => !(x.q1 && x.q2) && !(x.q3 && x.q4))).toBe(true)
-  })
-  it('fundamental appears at bin 1 with expected amplitude, sidebands near 2·fc', () => {
-    const p = { ...PROTOTYPE_PRESET, fCarrier: 1000, deadTimeUs: 0, m: 0.8 }
-    const x = periodBridgeWave(p, 15)
-    const mag = rmsSpectrum(x)
-    // unipolar-equivalent SPWM: V1,peak = m·Vdc
-    expect(mag[1] * Math.SQRT2).toBeCloseTo(0.8 * 12, 0)
-    // largest non-fundamental component sits near 2 kHz (bin 40)
-    let best = 2
-    for (let k = 2; k < 200; k++) if (mag[k] > mag[best]) best = k
-    expect(Math.abs(best * 50 - 2000)).toBeLessThanOrEqual(150)
-  })
-  it('LC filter reduces THD', () => {
-    const p = { ...PROTOTYPE_PRESET, deadTimeUs: 0 }
-    const x = periodBridgeWave(p, 16)
-    const y = filterPeriod(x, p.fRef, 250e-6, 1e-6)
-    expect(thdFromSpectrum(rmsSpectrum(y))).toBeLessThan(thdFromSpectrum(rmsSpectrum(x)))
-    expect(rms(y)).toBeGreaterThan(0)
-  })
-  it('coulomb counting and controller table', () => {
-    expect(coulombStep(0.5, 1, 3600, 7)).toBeCloseTo(0.5 + 1 / 7, 9)
-    expect(coulombStep(0.99, 10, 3600, 7)).toBe(1)
-    expect(controllerState(0.4).state).toBe('overdischarged')
-    expect(controllerState(0.7).state).toBe('normal')
-    expect(controllerState(0.95).switch1).toBe(false)
   })
 })

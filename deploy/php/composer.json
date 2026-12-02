@@ -1,0 +1,10 @@
+{
+  "name": "gml/telemetry",
+  "description": "PHP telemetry service for the Grid Modernization Laboratory",
+  "require": {
+    "php": "^8.2",
+    "ext-pdo_sqlite": "*",
+    "php-mqtt/client": "^2.3"
+  },
+  "config": { "sort-packages": true, "allow-plugins": false }
+}

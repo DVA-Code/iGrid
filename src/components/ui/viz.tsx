@@ -1,8 +1,6 @@
 import { motion } from 'framer-motion'
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import { TSI_CATEGORIES } from '@/lib/models/thermal'
-import { PROTOTYPE_PRESET, tri } from '@/lib/models/inverter'
-import { useStore } from '@/lib/store'
 import { cx } from './ui'
 
 /** Five-band TSI scale with an animated marker. Raw value outside 0–1 pins to the edge with an arrow. */
@@ -45,55 +43,4 @@ export function Sparkline({ data, color = 'rgb(var(--ink2))', height = 36, class
       <path d={d} fill="none" stroke={color} strokeWidth={1.6} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
     </svg>
   )
-}
-
-/** Animated SPWM illustration: sine reference, carrier and pulses morphing into a filtered sine. Pure maths. */
-export function SpwmIllustration({ className, height = 180 }: { className?: string; height?: number }) {
-  const ref = useRef<HTMLCanvasElement>(null)
-  const reduced = useStore((s) => s.reducedMotion)
-  useEffect(() => {
-    const cv = ref.current
-    if (!cv) return
-    const ctx = cv.getContext('2d')!
-    let raf = 0, t0 = performance.now()
-    const css = getComputedStyle(document.documentElement)
-    const col = (v: string, a = 1) => `rgba(${css.getPropertyValue(v).trim().split(' ').join(',')},${a})`
-    const draw = (now: number) => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1)
-      const w = cv.clientWidth, h = cv.clientHeight
-      if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.clearRect(0, 0, w, h)
-      const phase = reduced ? 0 : ((now - t0) / 4000) % 1
-      const fc = 21 // illustrative carrier ratio
-      const m = PROTOTYPE_PRESET.m * 0.95
-      const mid = h * 0.5, amp = h * 0.36
-      const morph = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2) // 0..1..0
-      // carrier
-      ctx.strokeStyle = col('--ink3', 0.35 * (1 - morph)); ctx.lineWidth = 1
-      ctx.beginPath()
-      for (let x = 0; x <= w; x += 1) { const u = x / w; const y = mid - tri(u, fc) * amp; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y) }
-      ctx.stroke()
-      // pulses (bridge output, 3-level)
-      ctx.fillStyle = col('--sun', 0.22 * (1 - morph) + 0.04)
-      for (let x = 0; x < w; x += 1) {
-        const u = x / w
-        const s = m * Math.sin(2 * Math.PI * u)
-        const a = s > tri(u, fc) ? 1 : 0, b = -s > tri(u, fc) ? 1 : 0
-        const v = a - b
-        if (v !== 0) ctx.fillRect(x, v > 0 ? mid - amp : mid, 1, amp)
-      }
-      // reference / filtered sine
-      ctx.strokeStyle = col('--sun', 0.95); ctx.lineWidth = 2
-      ctx.beginPath()
-      for (let x = 0; x <= w; x += 1) { const u = x / w; const y = mid - m * Math.sin(2 * Math.PI * u) * amp; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y) }
-      ctx.stroke()
-      ctx.strokeStyle = col('--line', 0.12); ctx.lineWidth = 1
-      ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke()
-      if (!reduced) raf = requestAnimationFrame(draw)
-    }
-    raf = requestAnimationFrame(draw)
-    return () => cancelAnimationFrame(raf)
-  }, [reduced])
-  return <canvas ref={ref} className={cx('w-full', className)} style={{ height }} aria-label="Sinusoidal PWM illustration: a sine reference compared with a triangle carrier produces pulses that filter back to a sine" role="img" />
 }

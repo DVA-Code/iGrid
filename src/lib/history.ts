@@ -9,7 +9,7 @@ export interface StoredHistory {
   coverage: { days: number; first: number | null; last: number | null } | null
 }
 
-/** Stored one-minute averages from the bridge (server/data), bucketed for the requested range. Refreshes every minute. */
+/** Stored one-minute averages from the PHP history API, bucketed for the requested range. Refreshes every minute. */
 export function useStoredHistory(sn: string, range: HistRange, opts: { from?: number; to?: number; step?: number } = {}): StoredHistory {
   const bridge = useStore((s) => s.bridge)
   const [out, setOut] = useState<StoredHistory>({ rows: [], state: 'loading', coverage: null })

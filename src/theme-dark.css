@@ -35,7 +35,7 @@
 }
 :root[data-theme='dark'] .workspace-rail {background:rgba(29,40,43,.92);border-color:rgba(164,187,185,.14)}
 :root[data-theme='dark'] .workspace-header {background:rgba(37,49,54,.78)}
-:root[data-theme='dark'] .research-strip {background:#2c403d;color:#cddbd5;border-color:#91aaa326}
+:root[data-theme='dark'] .research-strip {background:linear-gradient(115deg,rgb(33 66 92 / .9),rgb(35 83 119 / .86) 55%,rgb(30 63 88 / .88));color:rgb(var(--ink));border-color:rgb(var(--steel) / .28);box-shadow:inset 0 1px rgb(var(--steel) / .18)}
 :root[data-theme='dark'] .strip-clock,:root[data-theme='dark'] .strip-pause {border-color:rgba(164,187,185,.2)}
 :root[data-theme='dark'] .workspace-rail nav a.active {background:#304740;color:#b8d1c5;box-shadow:inset 3px 0 #90b6a7;border-color:#6e968c38}
 :root[data-theme='dark'] .workspace-rail nav a:hover {background:#2a383d}

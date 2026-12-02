@@ -4,19 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "setup": "node scripts/setup.mjs",
-    "start": "node scripts/start.mjs",
-    "server": "node server/index.js",
-    "check:meters": "node server/check.js 300",
-    "test:server": "node --test server/tests/*.test.js",
-    "dev": "node scripts/start.mjs",
+    "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:single": "tsc --noEmit && vite build --mode single",
-    "preview": "node scripts/start.mjs --preview",
-    "test": "vitest run",
-    "dev:ui": "vite",
-    "stop": "node scripts/stop.mjs",
-    "test:launcher": "node --test scripts/*test.mjs"
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",

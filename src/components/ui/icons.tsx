@@ -7,7 +7,6 @@ const mk = (name: IconName) => (p: P) => <Icon name={name} size={p.width ?? 20} 
 
 export const IconThermal = mk('thermostat')
 export const IconEnergy = mk('electric_meter')
-export const IconInverter = mk('solar_power')
 export const IconMap = mk('map')
 export const IconPeople = mk('group')
 export const IconHome = mk('home')
@@ -30,4 +29,4 @@ export function Logo({ height = 36, plate = false }: { height?: number; plate?: 
   )
 }
 
-export const PROJECT_ICON = { thermal: IconThermal, energy: IconEnergy, map: IconMap, inverter: IconInverter, people: IconPeople }
+export const PROJECT_ICON = { thermal: IconThermal, energy: IconEnergy, map: IconMap, people: IconPeople }

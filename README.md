@@ -1,146 +1,126 @@
-﻿# iGrid - GRID Modernization Laboratory research OPEN SOURCE
+<p align="center"><img src="public/gml-logo.png" width="190" alt="Grid Modernization Laboratory"></p>
 
-<p align="center"><img src="public/gml-logo.png" alt="Grid Modernization Laboratory" width="320"></p>
+# iGrid · Kathmandu University
 
-**Kathmandu University · Four research workspaces · One application**
+**A campus distribution grid, seen through seven three-phase meters.** iGrid connects the main transformer and six building meters to a research dashboard from the Grid Modernization Laboratory (GML), Kathmandu University, Dhulikhel. A researcher can follow a change in transformer demand, compare it with individual building loads, and inspect the readings behind the map.
 
-[Get started](#run-the-system) · [Software details](softwaredetails.md) · [cPanel deployment](CPANEL.md) · [Technical report](docs/PROJECT_REPORT.md) · [Figures](docs/assets/README.md)
+**[Open the live dashboard ↗](https://gmlab.ku.edu.np/system/)** · [Transformer thermal](https://gmlab.ku.edu.np/system/#/thermal) · [Energy analytics](https://gmlab.ku.edu.np/system/#/energy) · [Campus map](https://gmlab.ku.edu.np/system/#/map) · [People](https://gmlab.ku.edu.np/system/#/people)
 
-A research console for building energy analytics, transformer thermal sensitivity, campus grid monitoring and PV inverter simulation. The intended deployment address is **https://gmlab.ku.edu.np/research/**. This repository is prepared for [DVA-Code/iGrid](https://github.com/DVA-Code/iGrid); publishing the source does not deploy the Python backend or collector.
+**Project period** May 2025–April 2026 · **Status** Completed · **Funding** RDI, Kathmandu University
 
-> **Status:** the local implementation has been built and tested. KU hosting still needs an application slot and approved continuous MQTT collection. Three workspaces use meter telemetry; the inverter uses simulation parameters. Missing readings are never proof of a physical fault.
+## Research objectives
 
-![System architecture and project relationships](docs/assets/architecture.svg)
+- Preserve timestamped three-phase observations so a researcher can revisit a load change after it happens.
+- Make the transformer sensitivity calculation traceable from phase measurements through its regression inputs to the displayed index.
+- Compare building demand and energy across comparable periods, with missing intervals and measurement coverage visible.
+- Locate observations on the campus study network and distinguish measured building demand from estimated demand on a branch.
 
-## Explore the four projects
+## Methodology and system architecture
 
-### 1. Building energy analytics
-
-![Energy model example](docs/assets/energy-example.svg)
-
-Select a building to examine phase voltage/current, active power, apparent power, power factor, phase deviation indicators and stored energy history. Daily and seasonal views show the data coverage alongside calculated totals. Experimental forecasts are produced only when the required fresh history is available.
-
-**How it works:** MQTT readings enter the backend, pass validation and are stored in SQLite. The selected building's normalized readings feed the energy equations; longer date ranges come from the history/analytics API. Energy simulation is removed from this workspace. The figure above is a labelled calculation example, not live consumption.
+A meter measures its electrical connection. The collector subscribes to its MQTT stream, validates the message and associates the observation with the meter registry. SQLite preserves accepted readings and their timestamps. The dashboard requests public building aliases over HTTPS and uses the same underlying readings for all three research views.
 
 ```mermaid
 flowchart LR
-  A[Selected meter] --> B[Validated V / I / P / PF]
-  B --> C[Power and phase indicators]
-  B --> D[(Stored history)]
-  D --> E[Covered energy and daily trends]
-  D --> F[Experimental demand profile]
+  subgraph Field["Campus measurement"]
+    T["Main transformer"] --> M["Three-phase meters"]
+    B["Six buildings"] --> M
+  end
+  M -->|MQTT| Q["Broker"]
+  subgraph Service["PHP telemetry service"]
+    Q --> C["CLI collector"]
+    C --> V["Validate and timestamp"]
+    V --> D[("SQLite history")]
+    D --> A["PHP query API"]
+  end
+  A -->|HTTPS / JSON| S["React state"]
+  S --> TH["Transformer thermal"]
+  S --> EN["Building energy"]
+  S --> MP["Campus map"]
+  classDef field fill:#dcebdc,stroke:#56846d,color:#173c30
+  classDef app fill:#d9ebf5,stroke:#437996,color:#153749
+  class M,T,B field
+  class C,V,A,S,TH,EN,MP app
 ```
 
-**Start reading the code:** [EnergyPage.tsx](src/pages/energy/EnergyPage.tsx), [StoredAnalytics.tsx](src/pages/energy/StoredAnalytics.tsx), [energy.ts](src/lib/models/energy.ts).
+**Collection workflow.** The PHP CLI worker runs independently of browser sessions. With local collection, it writes to the private database through PDO. When the worker runs on another machine, its delivery queue retains pending batches and sends them to the PHP receiver over authenticated HTTPS. The receiver commits the batch before acknowledging it. Broker connection state, individual meter freshness and historical coverage are separate signals.
 
-### 2. Transformer thermal sensitivity
+## How the three workspaces work
 
-![Existing transformer exterior render](public/models/transformer-exterior.png)
+| Workspace | Input → model → result | What the display means |
+| --- | --- | --- |
+| ⚡ **Transformer thermal** | Main-transformer phase currents and voltages → mean squared current, current imbalance and average voltage deviation → regression response → normalized thermal sensitivity index | The index describes modeled thermal response. Its bands and out-of-range indicators help interpret an operating point. Simulation lets the reader vary inputs independently of the live meter. The output has no temperature unit. |
+| 📈 **Energy analytics** | Selected building → phase readings and measured power → demand, imbalance and loading indicators → time-window queries for energy and daily patterns | Historical comparisons use stored observations and Nepal-local time. The experimental forecast uses a recent reading and historical coverage of all 24 local hours to produce twelve 15-minute estimates. |
+| 🗺️ **Campus grid map** | Public meter alias → bus on the study network → latest meter state → sum of reporting downstream building loads | Leaflet draws meter locations and network branches. An arrow estimates downstream demand. Missing telemetry leaves the physical condition of that line unknown. |
 
-*Existing model render used by the project; not a thermographic measurement.*
+<p align="center"><img src="public/models/transformer-exterior.png" width="590" alt="Illustrative exterior model of the transformer used in the dashboard"></p>
+<p align="center"><em>The transformer workspace uses this illustrative asset alongside the meter readings and thermal model.</em></p>
 
-The main-transformer meter supplies three-phase voltage and current. The workspace shows the regression features, each formula's contribution, a normalized thermal-sensitivity index and an interactive 3D explanation. Explicit simulation controls support study scenarios.
-
-![Thermal calculation and response](docs/assets/thermal-model.svg)
-
-The thermal output is a **research response level**, not degrees Celsius. The animation is not a calibrated physical temperature field or a protection system. Coefficients, applicability and the transformer nameplate need field validation.
-
-**Start reading the code:** [ThermalPage.tsx](src/pages/thermal/ThermalPage.tsx), [thermal.ts](src/lib/models/thermal.ts), [RealisticTransformer.tsx](src/components/three/RealisticTransformer.tsx).
-
-### 3. Grid monitoring and building map
-
-![Campus study-network map preview](docs/assets/grid-map-preview.svg)
-
-*Preview generated from the actual study coordinates and line connections in the project. It is not a browser screenshot or a live-status snapshot. All meter-to-bus placements still require field confirmation.*
-
-The application overlays meter status on the campus study network. Users can pan/zoom, select a building, inspect its readings below the map, and move into historical/forecast analysis. Map arrows illustrate connections and data context. They do not prove conductor continuity, breaker position or a fault location.
+### From a reading to a research result
 
 ```mermaid
-flowchart LR
-  A[Study buses and lines] --> C[Leaflet map]
-  B[Freshness and meter readings] --> C
-  C --> D[Building selection]
-  D --> E[Readings / history / forecast]
+flowchart TD
+  R["Stored or latest phase reading"]
+  R --> I["Transformer currents and voltages"]
+  I --> F["Current squared, imbalance, voltage deviation"]
+  F --> H["Regression response and sensitivity band"]
+  R --> P["Building power and time"]
+  P --> E["Demand trend and energy over observed intervals"]
+  P --> G["Meter-to-bus lookup"]
+  G --> L["Downstream demand estimate on study branches"]
 ```
 
-**Start reading the code:** [MapPage.tsx](src/pages/map/MapPage.tsx), [GridMap.tsx](src/pages/map/GridMap.tsx), [grid.ts](src/lib/grid.ts).
+## Technical guide
 
-### 4. PV inverter simulation
+| Layer | Language and location | Connection and responsibility |
+| --- | --- | --- |
+| Dashboard shell | React, TypeScript/TSX and CSS in [src/App.tsx](src/App.tsx), [src/components](src/components) and [src/workspace.css](src/workspace.css) | Hash routes select pages beneath `/system/`. Vite compiles them into static HTML, JavaScript and CSS. |
+| Browser data access | TypeScript in [telemetry.ts](src/lib/telemetry.ts), [store.ts](src/lib/store.ts), [history.ts](src/lib/history.ts) and [useLive.ts](src/lib/useLive.ts) | Polls the same-origin PHP status API, checks freshness, maintains selected-meter state and requests history for the active time window. |
+| Thermal | [pages/thermal](src/pages/thermal) and [models/thermal.ts](src/lib/models/thermal.ts) | Reads the main-transformer snapshot and history. The browser evaluates the regression and renders its inputs, simulation and trend. |
+| Energy | [pages/energy](src/pages/energy) and [models/energy.ts](src/lib/models/energy.ts) | Combines selected-meter state with history, analytics and forecast queries. ECharts renders the charts. |
+| Map | [pages/map](src/pages/map) and [grid.ts](src/lib/grid.ts) | Combines current status with the study topology in the browser. Network overlays and basemap imagery are separate layers. |
+| Collector and delivery | PHP CLI in [collector.php](deploy/php/collector.php) and [delivery.php](deploy/php/delivery.php) | Composer supplies the MQTT client. Validated messages follow the local storage or queued relay path. |
+| HTTP service | PHP in [public/api.php](deploy/php/public/api.php), [api.php](deploy/php/api.php), [queries.php](deploy/php/queries.php) and [ingest.php](deploy/php/ingest.php) | The public entry point dispatches reads to query functions. The authenticated relay uses a separate ingestion path. Responses identify meters by public aliases. |
+| Persistence | SQL through PHP PDO in [storage.php](deploy/php/storage.php) | Creates and opens a private runtime file, `gml-private/gml.sqlite`. Tables hold readings, events, collector state and saved predictions. The repository includes the schema code and a fictional meter registry. |
 
-![Illustrative inverter waveforms and processing blocks](docs/assets/inverter-waveform.svg)
+## Build, run and verify
 
-Explore sine/triangle comparison, unipolar SPWM, H-bridge states, dead-time assumptions, LC filtering, FFT/THD and battery state of charge. The workspace distinguishes simulated/calculated results from values transcribed from the supplied prototype report.
+Use Node.js 22.12+ and npm for the frontend, and PHP 8.2+ in the 8.x series with PDO SQLite, SQLite JSON support and Composer for the service.
 
-```mermaid
-flowchart LR
-  A[Simulation parameters] --> B[SPWM and gate model]
-  B --> C[H-bridge output]
-  C --> D[LC response and harmonic analysis]
-  E[Battery current profile] --> F[Coulomb counting and controller]
+```sh
+npm ci
+npm test
+npm run build
+composer --working-dir=deploy/php install --no-dev --prefer-dist
+php deploy/php/tests/telemetry.php
 ```
 
-**This project does not consume live IAMMETER readings.** It shares navigation, theme and visualization components with the other projects. There is no live inverter-control connection.
+For a local UI session, run `npm run dev` and select **Demo dataset** in the dashboard. To collect real measurements, the operator provisions the meter registry and collector settings privately. The example files in [deploy/php](deploy/php) describe the formats.
 
-**Start reading the code:** [InverterPage.tsx](src/pages/inverter/InverterPage.tsx), [DesignLab.tsx](src/pages/inverter/DesignLab.tsx), [inverter.ts](src/lib/models/inverter.ts).
+**Web deployment.** Serve the contents of `dist/` and both files from `deploy/php/public/` (including `.htaccess`) at `/system/` with HTTPS and Apache-compatible rewrites. Place the PHP service files and their Composer `vendor/` directory in `gml-php/` beside the document root. The sibling `gml-private/` directory holds the operator-supplied `meters.json`, `collector.php` settings and writable SQLite file. Supervise the CLI worker at `gml-php/collector.php`. The browser needs only the public site URL.
 
-## Run the system
+## Results and interpretation
 
-### Install these tools first
+- Release verification exercised seven simulated MQTT streams end to end. Readings reached storage, appeared under the expected building aliases, and remained queryable after the collector stopped.
+- The relay test interrupted delivery and verified that queued readings arrived after restart. The database tests also exercised migration, replay handling and rollback.
+- Browser and route tests covered the research views with live, demo and absent data. The dashboard exposes the age and availability of observations so a gap can be distinguished from a measured zero.
 
-| Tool | Purpose |
-|---|---|
-| Node.js 22.13+ / supported Node 24 LTS | Frontend build and local Node MQTT/SQLite service |
-| npm, included with Node | Installs the exact JavaScript dependency trees from lockfiles |
-| Python 3.11+ recommended | Python hosting backend, setup helpers, packaging and Python tests; verify the runtime on the host |
-| Git, optional for local run | Cloning, version control and publishing changes |
+These are software verification results. Field accuracy for thermal response, feeder estimates and forecasts requires independent reference measurements.
 
-JavaScript requirements are in [package.json](package.json), [server/package.json](server/package.json) and both lockfiles. Python requirements are in [requirements.txt](requirements.txt). Python libraries alone do not install the React/Node system.
+## People
 
+| Contributor | Project role |
+| --- | --- |
+| Dr. Samundra Gurung | Lab Lead · Assistant Professor, Kathmandu University |
+| [Saujan Prakash Niroula](https://github.com/sauzanniraula) | System design and implementation · Research Assistant Intern · Undergraduate EEE, Kathmandu University |
+| Shirish Khadka | Research Assistant Intern · Undergraduate EEE, Kathmandu University |
+| Sakhchyam Sharma | Research Assistant Intern · Undergraduate EEE, Kathmandu University |
+| Ronnen Acharya | Research Assistant Intern · Undergraduate EEE, Kathmandu University |
+| Shubham Bhandari | Research Assistant Intern · Undergraduate EEE, Kathmandu University |
 
-### From GitHub
+## Future work and conclusion
 
-After the source is uploaded to the target repository:
+Field-check the meter-to-bus assignments, compare modeled thermal response against independent temperature measurements, and evaluate forecast error over held-out periods and seasons. Each step tests a different source of uncertainty in the dashboard.
 
-```powershell
-git clone https://github.com/DVA-Code/iGrid.git
-cd iGrid
-npm.cmd run setup
-```
+iGrid provides a common measurement record for three questions about the campus grid: how the main transformer responds to loading, when buildings draw energy, and where that demand appears on the study network. The strongest next result would be a quantified comparison between those estimates and independent field observations.
 
-Configure the local files as above, then start with `npm.cmd run dev`. These instructions do not claim the repository has already been updated.
-
-## Technology at a glance
-
-| Layer | Implementation |
-|---|---|
-| Browser | TypeScript, React, CSS, Vite, Zustand |
-| Charts / map / 3D | ECharts, Leaflet, Three.js, React Three Fiber |
-| Local backend | JavaScript on Node.js, MQTT.js, built-in SQLite, HTTP and optional WebSocket |
-| Hosted backend | Python WSGI application, separate Paho MQTT collector |
-| Persistence | SQLite: readings, events, collector snapshot and predictions |
-| Deployment | Compiled frontend + Python Passenger mount + supervised collector |
-
-See **[softwaredetails.md](softwaredetails.md)** for APIs, refresh intervals, the database schema, data validation, component connections and the full file guide.
-
-## Build, test and edit
-
-```powershell
-npm.cmd run test:launcher
-npm.cmd run test:server
-npm.cmd test -- --maxWorkers=1
-.\.venv\Scripts\python.exe -m unittest python_backend.test_backend -v
-npm.cmd run build
-npm.cmd run preview
-```
-
-`src/` contains editable frontend code. `public/` contains model/logo assets. `dist/` is generated; change source and rebuild instead of editing it. See [the file map](softwaredetails.md#file-and-folder-guide).
-
-## Documentation and credit
-
-[Software details](softwaredetails.md)  [Technical report](docs/PROJECT_REPORT.md) ·
-
-**Grid Modernization Laboratory, Kathmandu University**
-
-System designed and built by **Saujan Prakash Niroula, Research Assistant Intern**. Supervisor: **Dr. Samundra Gurung**.
-
-The repository retains its existing [MIT licence](LICENSE), copyright 2026 DVA-Code. Third-party dependencies and supplied research, logo and portrait assets retain their respective rights and notices.
+[Visit the dashboard](https://gmlab.ku.edu.np/system/) · [Grid Modernization Laboratory](https://gmlab.ku.edu.np/) · [License](LICENSE)

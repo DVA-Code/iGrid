@@ -2,7 +2,7 @@
 import './lab.css'
 const research='https://gmlab.ku.edu.np/Research.html'
 const projects=[
- {name:'IGrid',period:'May 2025 – April 2026',status:'Ongoing',description:'Intelligent monitoring and control of the distribution grid for greater electrical efficiency and security.',funding:'RDI, Kathmandu University'},
+ {name:'IGrid',period:'May 2025 – April 2026',status:'Completed, Open source',description:'Intelligent monitoring and control of the distribution grid for greater electrical efficiency and security.',funding:'RDI, Kathmandu University'},
  {name:'Net Zero Strategies',period:'August 2024 – July 2025',status:'Completed',description:'Strategies for secure operation of net-zero power systems, including collaboration on phasor measurement and academic exchange.',funding:'Leading House for Research Collaboration (South Asia)'},
  {name:'D-VA Grid',period:'February 2023 – December 2024',status:'Completed',description:'Distribution automation, visualization and control of automated devices for a reliable and efficient grid.',funding:'Energize Nepal',software:'https://gmlab.ku.edu.np/gml_grid.html'},
  {name:'REDS',period:'March 2024 – February 2025',status:'Completed',description:'Smart urban electricity distribution, outage management and voltage-quality monitoring.',funding:'NAST Nepal'},

@@ -11,7 +11,7 @@ import { useStore } from '@/lib/store'
  * application layer (MQTT routing), back down, across, and up the server stack (headers removed).
  */
 const LAYERS = [
-  { n: 4, name: 'Application', short: 'MQTT', meter: 'Reading → JSON "Datas" → MQTT PUBLISH', broker: 'Routes readings to the authenticated collector', server: 'Bridge receives, validates, pushes to browsers', color: '#4c9f4f' },
+  { n: 4, name: 'Application', short: 'MQTT', meter: 'Reading → JSON "Datas" → MQTT PUBLISH', broker: 'Routes readings to the authenticated collector', server: 'Collector validates; browsers request snapshots', color: '#4c9f4f' },
   { n: 3, name: 'Transport', short: 'TCP', meter: 'TCP segment to port 1883', broker: 'TCP session per client', server: 'TCP reassembles the stream', color: '#2e8b7a' },
   { n: 2, name: 'Internet', short: 'IP', meter: 'IP packet addressed to the broker', broker: 'IP routing in and out', server: 'IP delivers to the lab PC', color: '#2a6ca6' },
   { n: 1, name: 'Network access', short: 'Frame', meter: 'Wi-Fi 802.11 frame (2.4 GHz)', broker: 'Data-centre Ethernet', server: 'Campus Ethernet / Wi-Fi', color: '#28466a' },

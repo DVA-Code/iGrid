@@ -6,7 +6,6 @@ import { projectById } from './lib/projects.config'
 import { startFeed, useStore } from './lib/store'
 import Embed from './pages/Embed'
 import EnergyPage from './pages/energy/EnergyPage'
-import InverterPage from './pages/inverter/InverterPage'
 import Landing from './pages/Landing'
 import MapPage from './pages/map/MapPage'
 import AboutPage from './pages/lab/AboutPage'
@@ -41,7 +40,6 @@ export function Routed() {
         <Route path="/thermal/:section?" element={<AppFrame><ProjectLayout project={projectById('thermal')!} render={(s) => <ThermalPage section={s} />} /></AppFrame>} />
         <Route path="/energy/:section?" element={<AppFrame><ProjectLayout project={projectById('energy')!} render={(s) => <EnergyPage section={s} />} /></AppFrame>} />
         <Route path="/map" element={<AppFrame><MapPage /></AppFrame>} />
-        <Route path="/inverter/:section?" element={<AppFrame><ProjectLayout project={projectById('inverter')!} render={(s) => <InverterPage section={s} />} /></AppFrame>} />
         <Route path="/about" element={<AppFrame><AboutPage /></AppFrame>} />
         <Route path="/people" element={<AppFrame><PeoplePage /></AppFrame>} />
         <Route path="*" element={<Navigate to="/" replace />} />

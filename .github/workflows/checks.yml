@@ -1,0 +1,28 @@
+name: Dashboard and telemetry
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+  telemetry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_sqlite
+          tools: composer:v2
+          coverage: none
+      - run: composer --working-dir=deploy/php install --no-dev --prefer-dist --no-interaction
+      - run: php deploy/php/tests/telemetry.php

@@ -11,8 +11,8 @@ type Basemap = 'light' | 'street' | 'satellite' | 'schematic'
 
 const TILES: Record<Exclude<Basemap, 'schematic'>, { url: string; attr: string; maxNative: number; subdomains?: string; className?: string }> = {
   // all free, no API key
-  light: { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '&copy; OpenStreetMap contributors', maxNative: 19, className: 'tiles-muted' },
-  street: { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '&copy; OpenStreetMap contributors', maxNative: 19 },
+  light: { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>', maxNative: 19, className: 'tiles-muted' },
+  street: { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>', maxNative: 19 },
   satellite: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attr: 'Imagery &copy; Esri, Maxar, Earthstar Geographics', maxNative: 19 },
 }
 
@@ -122,7 +122,7 @@ export function GridMap({ meters, lines, selected, onSelect, transformerState, c
     if (basemap === 'schematic') return
     let ok = 0, bad = 0
     const T = TILES[basemap]
-    const tl = L.tileLayer(T.url, { maxZoom: 20, maxNativeZoom: T.maxNative, attribution: T.attr, className: T.className ?? '' })
+    const tl = L.tileLayer(T.url, { maxZoom: 20, maxNativeZoom: T.maxNative, attribution: T.attr, referrerPolicy: 'strict-origin-when-cross-origin', className: T.className ?? '' })
     tl.on('tileload', () => { ok++ })
     tl.on('tileerror', () => { bad++; if (bad >= 6 && ok === 0) { setTileNote('Map tiles could not load (offline or blocked). Showing the schematic view.'); setTimeout(() => setTileNote(null), 6000); setBasemap('schematic') } })
     tl.addTo(m); tl.bringToBack()

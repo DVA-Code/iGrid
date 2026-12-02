@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import {useStore} from '@/lib/store'
-const layers=[['Application','MQTT messages / WebSocket updates'],['Presentation','JSON text and numeric fields'],['Session','Connection and MQTT session lifecycle'],['Transport','TCP · reliable ordered delivery'],['Network','IP · routing between networks'],['Data link','Wi-Fi / Ethernet frames'],['Physical','Radio signal / wired media']]
+const layers=[['Application','MQTT messages / HTTPS snapshots'],['Presentation','JSON text and numeric fields'],['Session','Connection and MQTT session lifecycle'],['Transport','TCP · reliable ordered delivery'],['Network','IP · routing between networks'],['Data link','Wi-Fi / Ethernet frames'],['Physical','Radio signal / wired media']]
 export function OsiLayers({timestamp,active}:{timestamp:number;active:boolean}){
  const [step,setStep]=useState(-1),reduced=useStore(s=>s.reducedMotion)
  useEffect(()=>{if(!active||!timestamp||reduced){setStep(-1);return}const timers=layers.map((_,i)=>setTimeout(()=>setStep(i),i*220));timers.push(setTimeout(()=>setStep(-1),1900));return()=>timers.forEach(clearTimeout)},[timestamp,active,reduced])

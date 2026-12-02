@@ -11,7 +11,7 @@ const NODES: { id: string; icon: IconName; title: string; detail: string }[] = [
   { id: 'wifi', icon: 'router', title: 'Wi-Fi router', detail: 'Network route shown conceptually' },
   { id: 'broker', icon: 'cloud', title: 'MQTT broker', detail: 'mqtt.iammeter.com · topic device/<SN>/realtime' },
   { id: 'bridge', icon: 'dns', title: 'GML bridge', detail: 'Validates, identifies the building, computes' },
-  { id: 'dash', icon: 'monitor', title: 'Dashboard', detail: 'WebSocket or stored-data HTTP updates' },
+  { id: 'dash', icon: 'monitor', title: 'Dashboard', detail: 'HTTPS snapshots and stored history' },
 ]
 
 /** Smart-meter → dashboard path, animated once per received reading. */
