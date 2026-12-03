@@ -18,7 +18,7 @@ import {
   categoryMeta, computeThermal, type PhaseReading, THERMAL_MODEL, type ThermalResult, TSI_CATEGORIES,
 } from '@/lib/models/thermal'
 import type { SourceTag } from '@/lib/store'
-import { MAIN_SN, useStore } from '@/lib/store'
+import { MAIN_SN, meterStatus, useStore } from '@/lib/store'
 import { useLive } from '@/lib/useLive'
 import type { TwinMode, TwinPart } from '@/components/three/Transformer'
 
@@ -43,7 +43,7 @@ function tsiOption(t: ChartTheme, rows: { t: number; r: ThermalResult }[]): EOpt
     xAxis: { ...(b.xAxis as object), type: 'time' },
     yAxis: { ...(b.yAxis as object), type: 'value', min: (v: { min: number }) => Math.min(0, Math.floor(v.min * 10) / 10), max: (v: { max: number }) => Math.max(1, Math.ceil(v.max * 10) / 10), name: 'TSI' },
     series: [{
-      type: 'line', name: 'TSI', showSymbol: false, smooth: 0.25, lineStyle: { width: 2, color: t.ink },
+      type: 'line', name: 'TSI', showSymbol: rows.length === 1, smooth: 0.25, lineStyle: { width: 2, color: t.ink },
       data: rows.map((x) => [x.t, +x.r.tsiRaw.toFixed(4)]),
       markArea: { silent: true, data: tsiBands(t) },
     }],
@@ -61,7 +61,7 @@ function phaseOption(t: ChartTheme, rows: MeterReading[], kind: 'i' | 'v', selec
     xAxis: { ...(b.xAxis as object), type: 'time' },
     yAxis: { ...(b.yAxis as object), type: 'value', scale: true, name: kind === 'i' ? 'A' : 'V' },
     series: ph.map((p, i) => ({
-      type: 'line', name: PHASE_LABEL[p], showSymbol: false, smooth: 0.2,
+      type: 'line', name: PHASE_LABEL[p], showSymbol: rows.length === 1, smooth: 0.2,
       lineStyle: { width: selected && selected !== `w${p}` ? 1 : 2, color: [t.pa, t.pb, t.pc][i], opacity: selected && selected !== `w${p}` ? 0.35 : 1 },
       itemStyle: { color: [t.pa, t.pb, t.pc][i] },
       data: rows.map((r) => [r.t, +r[key[i]].toFixed(2)]),
@@ -77,7 +77,7 @@ function loadingOption(t: ChartTheme, rows: MeterReading[]): EOption {
     tooltip: { ...(b.tooltip as object), valueFormatter: (v: number) => `${v.toFixed(1)} %` },
     xAxis: { ...(b.xAxis as object), type: 'time' },
     yAxis: { ...(b.yAxis as object), type: 'value', name: '% of 200 kVA', min: 0 },
-    series: [{ type: 'line', name: 'Apparent loading', showSymbol: false, smooth: 0.2, lineStyle: { width: 2, color: t.steel }, areaStyle: { color: t.alpha('--steel', 0.12) }, data: rows.map((r) => [r.t, +(apparentPowerKva(r) / 2).toFixed(2)]) }],
+    series: [{ type: 'line', name: 'Apparent loading', showSymbol: rows.length === 1, smooth: 0.2, lineStyle: { width: 2, color: t.steel }, areaStyle: { color: t.alpha('--steel', 0.12) }, data: rows.map((r) => [r.t, +(apparentPowerKva(r) / 2).toFixed(2)]) }],
   }
 }
 
@@ -121,10 +121,17 @@ type TrendRange = 'live' | HistRange
 const RANGES: { value: TrendRange; label: string }[] = [{ value: 'live', label: 'Live' }, { value: '24h', label: '24 h' }, { value: '7d', label: '7 d' }, { value: '30d', label: '30 d' }]
 
 /** Live = readings received in this session; longer ranges come from the bridge's stored history. */
+function useArchiveEnd() {
+  return useStore(s => s.adapter === 'mqtt' && meterStatus(s,MAIN_SN) !== 'LIVE' ? s.meters[MAIN_SN]?.latest?.t : undefined)
+}
+function archiveCaption(end:number) {
+  return 'Transformer archive through ' + new Date(end).toLocaleString('en-GB',{timeZone:'Asia/Kathmandu'}) + ' NPT'
+}
 function useTrendRows(range: TrendRange) {
   const history = useStore((s) => s.history)
-  const stored = useStoredHistory(MAIN_SN, range === 'live' ? '24h' : range)
-  if (range === 'live') return { rows: history as MeterReading[], state: 'ok' as const, coverage: null }
+  const end = useArchiveEnd()
+  const stored = useStoredHistory(MAIN_SN, range === 'live' ? '24h' : range, {to:end})
+  if (range === 'live') return { rows: history as MeterReading[], state: history.length ? 'ok' as const : 'empty' as const, coverage: null }
   return stored
 }
 
@@ -132,8 +139,8 @@ function NoHistory({ state }: { state: 'loading' | 'empty' | 'offline' | 'ok' })
   return (
     <div className="grid h-[260px] place-items-center rounded-md border border-dashed hair px-6 text-center text-[13px] text-ink2">
       {state === 'loading' ? 'Loading stored history…'
-        : state === 'empty' ? 'Nothing stored for this period yet. The bridge records every reading from the moment it starts.'
-          : 'Stored history comes from the live bridge on the lab PC. Start it with “npm start” in the server folder.'}
+        : state === 'empty' ? 'No transformer readings in this window. Select a stored range to inspect recorded measurements.'
+          : 'Stored readings are unavailable from the telemetry service.'}
     </div>
   )
 }
@@ -222,7 +229,8 @@ function Overview() {
   const [mode, setMode] = useState<TwinMode>('thermal')
   const [part, setPart] = useState<TwinPart | null>(null)
   const [chart, setChart] = useState<'tsi' | 'i' | 'v' | 'load'>('tsi')
-  const [range, setRange] = useState<TrendRange>('live')
+  const [range, setRange] = useState<TrendRange>('24h')
+  const archiveEnd = useArchiveEnd()
   const trend = useTrendRows(range)
   const rows = trend.rows
   const t = useChartTheme()
@@ -322,10 +330,10 @@ function Overview() {
       </div>
 
       <Card>
-        <CardHead title="Trends" sub={range === 'live' ? 'Readings received in this session' : 'Stored by the bridge, averaged per interval'} right={<>
+        <CardHead title="Trends" sub={range === 'live' ? 'Readings received in this session' : archiveEnd ? archiveCaption(archiveEnd) : 'Stored transformer readings, averaged per interval'} right={<>
           <Segmented size="sm" label="Chart" value={chart} onChange={setChart} options={[{ value: 'tsi', label: 'TSI' }, { value: 'i', label: 'Currents' }, { value: 'v', label: 'Voltages' }, { value: 'load', label: 'Loading' }]} />
           <Segmented size="sm" label="Range" value={range} onChange={setRange} options={RANGES} />
-          {range === 'live' && <SourceBadge tag={status} />}
+          {range === 'live' && <SourceBadge tag={status} />}{range !== 'live' && <SourceBadge tag="REPLAY" />}
         </>} />
         {trend.state === 'ok' ? <EChart option={option} height={300} ariaLabel={`${chart} trend chart`} /> : <NoHistory state={trend.state} />}
       </Card>
@@ -447,7 +455,8 @@ function Simulation() {
 function History() {
   const t = useChartTheme()
   const [range, setRange] = useState<HistRange>('24h')
-  const h = useStoredHistory(MAIN_SN, range)
+  const archiveEnd = useArchiveEnd()
+  const h = useStoredHistory(MAIN_SN, range, {to:archiveEnd})
   const results = useMemo(() => h.rows.map((x) => ({ t: x.t, r: computeThermal(x), x })), [h.rows])
   const pb = usePlayback(Math.max(1, results.length))
   const cur = results[Math.min(pb.index, results.length - 1)]
@@ -479,6 +488,7 @@ function History() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented label="Range" value={range} onChange={setRange} options={[{ value: '24h', label: '24 hours' }, { value: '7d', label: '7 days' }, { value: '30d', label: '30 days' }]} />
+        {archiveEnd && <span className="text-sm">{archiveCaption(archiveEnd)}</span>}
         {h.coverage?.first && <span className="text-[12.5px] text-ink3">Recorded since {new Date(h.coverage.first).toLocaleDateString()} · {h.coverage.days} day{h.coverage.days === 1 ? '' : 's'} stored</span>}
       </div>
       {h.state !== 'ok' || !summary || !cur || !cat ? <Card><NoHistory state={h.state} /></Card> : (

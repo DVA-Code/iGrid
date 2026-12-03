@@ -62,7 +62,7 @@ try {
         queryDb($db,'INSERT OR IGNORE INTO readings VALUES(?,?,?,?)',[$m['sn'],$t,$t,json_encode($old)]);
     }
     $f = readApi('forecast/'.$id,'');
-    expect(count($f['points']) === 12 && $f['savedForecasts'] === 1, 'stored forecast');
+    expect(count($f['points']) === 96 && $f['points'][3]['t'] === $f['generatedAt']+3600000 && $f['points'][95]['t'] === $f['generatedAt']+86400000 && $f['savedForecasts'] === 1, 'stored forecast');
     $public = json_encode([readApi('status',''),$h,$events,$f]);
     expect(!str_contains($public,'do-not-export') && !str_contains($public,$m['sn']), 'public field filtering');
     foreach (['range=24h&range=7d','step=-1','from=10&to=5','range=decade','extra=x'] as $q) {

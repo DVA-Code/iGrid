@@ -26,8 +26,8 @@ interface Store{
 }
 const n=Date.now()
 export const useStore=create<Store>((set,get)=>({
- adapter:'mqtt',bridge:'off',bridgeReason:'Telemetry service has not been contacted yet',broker:'NOT_CONFIGURED',brokerReason:'',meters:{},events:[],staleAfterMs:120000,energyMeter:MAIN_SN,
- setEnergyMeter:sn=>{if(METERS.some(m=>m.sn===sn))set({energyMeter:sn})},
+ adapter:'mqtt',bridge:'off',bridgeReason:'Telemetry service has not been contacted yet',broker:'NOT_CONFIGURED',brokerReason:'',meters:{},events:[],staleAfterMs:120000,energyMeter:'auto',
+ setEnergyMeter:sn=>{if(sn==='auto'||METERS.some(m=>m.sn===sn))set({energyMeter:sn})},
  setSource:adapter=>{const m=get().meters[MAIN_SN];set({adapter,paused:false,latest:adapter==='demo'?demoReading(Date.now()):m?.latest??EMPTY,receivedAt:adapter==='demo'?Date.now():m?.receivedAt??0,history:adapter==='demo'?Array.from({length:121},(_,i)=>demoReading(Date.now()-(120-i)*60000)):m?.history??[]})},
  paused:false,latest:EMPTY,receivedAt:0,history:[],now:n,theme:document.documentElement.dataset.theme==='dark'?'dark':'light',
  reducedMotion:window.matchMedia('(prefers-reduced-motion: reduce)').matches,selectedPhase:null,
@@ -44,6 +44,13 @@ export function meterStatus(s:Store,sn:string):SourceTag{
  const r=s.meters[sn]?.latest;if(!r)return'NOT AVAILABLE'
  const age=s.now-Math.min(r.t,r.receivedAt??r.t)
  return age>Math.max(s.staleAfterMs,(s.meters[sn]?.intervalSeconds??0)*3000)||age< -60000?'STALE':'LIVE'
+}
+export function selectedMeter(s:Store):string {
+ if(s.energyMeter !== 'auto') return s.energyMeter
+ if(s.adapter === 'demo') return MAIN_SN
+ const live = METERS.find(m => meterStatus(s,m.sn) === 'LIVE')
+ if(live) return live.sn
+ return METERS.reduce((a,b) => (s.meters[b.sn]?.latest?.t ?? 0) > (s.meters[a.sn]?.latest?.t ?? 0) ? b : a).sn
 }
 export function feedStatus(s:Store):SourceTag{return meterStatus(s,MAIN_SN)}
 export function meterReading(s:Store,sn:string):{latest:LiveReading;history:LiveReading[];receivedAt:number}{

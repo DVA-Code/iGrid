@@ -64,3 +64,19 @@ body{font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
 .workspace-footer>*{min-width:0}.workspace-body main{min-width:0}.workspace-title>div,.workspace-page-heading>div{min-width:0}.instrument-metrics strong{overflow-wrap:anywhere}.map-toolbar button{min-height:40px}
 @media(max-width:650px){.telemetry-reason{white-space:normal;overflow-wrap:anywhere;margin-left:0}.map-toolbar{max-width:210px}.map-toolbar button{flex:1 0 45%}.workspace-rail nav a{min-width:0}.workspace-rail nav span{overflow-wrap:anywhere}}
 @media(max-width:380px){.workspace-title{flex-wrap:wrap;gap:12px}.workspace-title>.console-button{max-width:none}.asset-strip>div{padding:12px 8px}.stage-caption{gap:12px}.stage-caption>span{min-width:0}.instrument-metrics{grid-template-columns:minmax(0,1fr)}.instrument-metrics>div+div{border-top:1px solid rgb(var(--line)/.1)}.instrument-metrics>div+div:before{display:none}}
+
+/* Each repeat spans at least the visible ticker, including on wide desktops. */
+.strip-window { container-type: inline-size; min-width: 0; }
+.strip-copy {
+  --strip-gap: clamp(18px, 2.4vw, 40px);
+  min-width: 100cqw;
+  justify-content: space-between;
+  gap: var(--strip-gap);
+  padding-inline: calc(var(--strip-gap) / 2);
+}
+.strip-copy > span { gap: var(--strip-gap); }
+.strip-copy .strip-brands { gap: 10px; }
+.strip-brands img { object-fit: contain; flex-shrink: 0; }
+.strip-funding a:hover, .strip-funding a:focus-visible { text-decoration: underline; }
+.strip-clock { padding-inline: clamp(8px, 1vw, 18px); flex-shrink: 0; }
+.strip-clock time { min-width: 0; }

@@ -14,7 +14,7 @@ import { demoSeasonProfile, demoSeries, type Season } from '@/lib/data/demo'
 import {
   computeEnergy, ENERGY_CONFIG, ENERGY_REPORTED, hourlyAverage, integrateEnergyKwh, type MeterReading, peakOffPeak,
 } from '@/lib/models/energy'
-import { MAIN_SN, METERS, meterStatus, type Phase, useStore } from '@/lib/store'
+import {selectedMeter, MAIN_SN, METERS, meterStatus, type Phase, useStore } from '@/lib/store'
 import { studySeason } from '@/lib/grid'
 import { useLive } from '@/lib/useLive'
 
@@ -25,7 +25,7 @@ const SEASON_COLOR = { winter: 'rgb(var(--steel))', summer: 'rgb(var(--sun))', f
 /** Today's readings for the selected meter: live bridge history when available, otherwise scaled demo data. */
 function useMeterDay(stepMin = 5) {
   const now = useStore((s) => s.now)
-  const sn = useStore((s) => s.energyMeter)
+  const sn = useStore((s) => selectedMeter(s))
   const adapter = useStore((s) => s.adapter)
   const hist = useStore((s) => s.meters[sn]?.history)
   const slot = Math.floor(now / (stepMin * 60_000))
@@ -64,7 +64,7 @@ function timeLine(t: ChartTheme, name: string, unit: string, series: { name: str
     xAxis: { ...(b.xAxis as object), type: 'time' },
     yAxis: { ...(b.yAxis as object), type: 'value', scale: unit !== 'kW' && unit !== '%', name, min: unit === '%' || unit === 'kW' ? 0 : undefined },
     series: series.map((s, i) => ({
-      type: 'line', name: s.name, showSymbol: false, smooth: 0.2, data: s.data,
+      type: 'line', name: s.name, showSymbol: s.data.length === 1, smooth: 0.2, data: s.data,
       lineStyle: { width: s.width ?? 2, color: s.color, opacity: s.opacity ?? 1 }, itemStyle: { color: s.color },
       areaStyle: s.area ? { color: s.color.replace('rgb(', 'rgba(').replace(')', ',0.12)') } : undefined,
       ...(i === 0 && mark ? { markLine: mark } : {}),
@@ -74,7 +74,7 @@ function timeLine(t: ChartTheme, name: string, unit: string, series: { name: str
 
 /* ================= LIVE ================= */
 function Live() {
-  const { latest, energy: e, status, live, history, sn } = useLive('energy')
+  const { latest, energy: e, status, live, sn } = useLive('energy')
   const isMain = sn === 'main-transformer'
   const sel = useStore((s) => s.selectedPhase)
   const selectPhase = useStore((s) => s.selectPhase)
@@ -88,7 +88,7 @@ function Live() {
   const yesterdayRaw = useDay(1, 15)
   const kScale = METERS.find((m) => m.sn === sn)?.scale ?? 1
   const adapter=useStore(s=>s.adapter)
-  const yesterday = useMemo(() => (adapter==='demo'?yesterdayRaw:stored.rows.filter(r=>r.t<midnight)).map((x) => ({ ...x, ia: x.ia * (adapter==='demo'?kScale:1), ib: x.ib * (adapter==='demo'?kScale:1), ic: x.ic * (adapter==='demo'?kScale:1) })), [yesterdayRaw, kScale,adapter,stored.rows,midnight])
+  const yesterday = useMemo(() => (adapter==='demo'?yesterdayRaw:stored.rows.filter(r=>r.t>=midnight-86400000 && r.t<midnight)).map((x) => ({ ...x, ia: x.ia * (adapter==='demo'?kScale:1), ib: x.ib * (adapter==='demo'?kScale:1), ic: x.ic * (adapter==='demo'?kScale:1) })), [yesterdayRaw, kScale,adapter,stored.rows,midnight])
   const twinSel: TwinPart | null = sel ? (`cable-${sel}` as TwinPart) : null
   const onTwinSelect = (p: TwinPart | null) => selectPhase(p && p.startsWith('cable-') ? (p.slice(6) as Phase) : null)
 
@@ -104,9 +104,9 @@ function Live() {
     const key = chart === 'i' ? ['ia', 'ib', 'ic'] as const : ['va', 'vb', 'vc'] as const
     return timeLine(t, chart === 'i' ? 'A' : 'V', chart === 'i' ? 'A' : 'V', PH.map((p, i) => ({
       name: PHASE_LABEL[p], color: [t.pa, t.pb, t.pc][i], width: sel === p ? 2.6 : sel ? 1.2 : 2, opacity: sel && sel !== p ? 0.35 : 1,
-      data: history.map((r) => [r.t, +r[key[i]].toFixed(1)] as [number, number]),
+      data: today.map((r) => [r.t, +r[key[i]].toFixed(1)] as [number, number]),
     })))
-  }, [chart, t, today, yesterday, history, sel, isMain, status])
+  }, [chart, t, today, yesterday, sel, isMain, status])
 
   const gapH=useStore(s=>s.adapter==='demo'?1.5:Math.max(s.staleAfterMs,(s.meters[sn]?.intervalSeconds??0)*3000)/3600000)
   const eToday = useMemo(() => energyOf(today,gapH), [today,gapH])
@@ -196,7 +196,7 @@ function Live() {
       </div>
 
       <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
-        <Card><Stat label="Observed energy today" v={eToday} unit="kWh" digits={0} tag={status} hint="Trapezoidal ∫P dt to now" /></Card>
+        <Card><Stat label="Observed energy today" v={today.length>1?eToday:null} unit="kWh" digits={0} tag={status} hint="Trapezoidal ∫P dt to now" /></Card>
         <Card><Stat label="Yesterday (observed)" v={yesterday.length?eYesterday:null} unit="kWh" digits={0} tag={adapter==='demo'?'DEMO':'REPLAY'} /></Card>
         <Card><Stat label="Peak today" v={peakOffPeak(today.map((r) => ({ t: r.t, p: computeEnergy(r).pKw })))?.peak.p} unit="kW" tag={status} hint={(() => { const pk = peakOffPeak(today.map((r) => ({ t: r.t, p: computeEnergy(r).pKw }))); return pk ? `at ${fmtTime(pk.peak.t).slice(0, 5)}` : '' })()} /></Card>
         <Card><Stat label="Frequency" v={latest.freq} unit="Hz" digits={2} tag={status} /></Card>
@@ -207,9 +207,9 @@ function Live() {
           <Segmented size="sm" label="Chart" value={chart} onChange={setChart} options={[{ value: 'demand', label: 'Demand' }, { value: 'i', label: 'Currents' }, { value: 'v', label: 'Voltages' }]} />
           <SourceBadge tag={status} />
         </>} />
-        <EChart option={option} height={300} ariaLabel="Energy live chart" onClick={(p) => { const n = (p as { seriesName?: string }).seriesName; const ph = PH.find((x) => PHASE_LABEL[x] === n); if (ph) selectPhase(ph) }} />
+        {today.length || (chart === 'demand' && yesterday.length) ? <EChart option={option} height={300} ariaLabel="Energy live chart" onClick={(p) => { const n = (p as { seriesName?: string }).seriesName; const ph = PH.find((x) => PHASE_LABEL[x] === n); if (ph) selectPhase(ph) }} /> : <p className="py-8 text-sm text-ink2">No readings in this window for the selected meter.</p>}
       </Card>
-      <TodayProfile />
+      {today.length > 0 && <TodayProfile today={today} />}
     </div>
   )
 }
@@ -291,10 +291,9 @@ function Quality() {
 }
 
 /* ================= TODAY'S PROFILE (part of Live) ================= */
-function TodayProfile() {
+function TodayProfile({today}:{today:MeterReading[]}) {
   const t = useChartTheme()
-  const today = useMeterDay(15)
-  const status = useStore((st) => meterStatus(st, st.energyMeter))
+  const status = useStore((st) => meterStatus(st, selectedMeter(st)))
   const hourly = useMemo(() => hourlyAverage(today.map((r) => ({ t: r.t, p: computeEnergy(r).pKw }))), [today])
   const pk = peakOffPeak(hourly)
   const pqs = useMemo(() => today.map((r) => ({ t: r.t, e: computeEnergy(r) })), [today])
@@ -458,18 +457,19 @@ export function Seasons() {
   )
 }
 
-function DataPathSel() { const sn = useStore((s) => s.energyMeter); return <DataPath sn={sn} /> }
+function DataPathSel() { const sn = useStore((s) => selectedMeter(s)); return <DataPath sn={sn} /> }
 
 /** Building selector: each IAMMETER meter is its own MQTT stream. */
 function MeterPicker() {
   const st = useStore()
-  const sn = st.energyMeter
+  const sn = selectedMeter(st)
   return (
     <div className="mb-5 flex flex-wrap items-center gap-3">
       <label htmlFor="meter-pick" className="text-[12px] text-ink2">Meter</label>
-      <select id="meter-pick" value={sn} onChange={(e) => st.setEnergyMeter(e.target.value)}
+      <select id="meter-pick" value={st.energyMeter} onChange={(e) => st.setEnergyMeter(e.target.value)}
         className="focus-ring rounded-md border hair bg-s1 px-3 py-2 text-[13px] font-medium text-ink">
-        {METERS.map((m) => <option key={m.sn} value={m.sn}>{m.short}</option>)}
+        <option value="auto">Auto · {METERS.find(m=>m.sn===sn)?.short}</option>
+        {METERS.map((m) => <option key={m.sn} value={m.sn}>{m.short} · {meterStatus(st,m.sn)}</option>)}
       </select>
       <SourceBadge tag={meterStatus(st, sn)} />
       {st.adapter === 'demo' && sn !== METERS[0].sn && <span className="text-[12px] text-ink3">Demo values scaled for this building until the live bridge connects.</span>}
@@ -481,10 +481,10 @@ export default function EnergyPage({ section }: { section: string }) {
   const d=useLive('energy')
   if(!d.latest.t && ['live','quality','model'].includes(section)) return <><MeterPicker/><ConnectionState project="energy"/></>
   switch (section) {
-    case 'quality': return <><MeterPicker /><Quality /></>
-    case 'model': return <><MeterPicker /><EnergyFormula /></>
-    case 'seasons': case 'history': return <><MeterPicker/><StoredAnalytics seasonal={section==='seasons'}/></>
+    case 'quality': return <><MeterPicker /><Quality key={d.sn} /></>
+    case 'model': return <><MeterPicker /><EnergyFormula key={d.sn} /></>
+    case 'seasons': case 'history': return <><MeterPicker/><StoredAnalytics key={d.sn} seasonal={section==='seasons'}/></>
     case 'dataflow': return <><MeterPicker /><DataPathSel /></>
-    default: return <><MeterPicker /><Live /></>
+    default: return <><MeterPicker /><Live key={d.sn} /></>
   }
 }

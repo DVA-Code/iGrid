@@ -1,12 +1,12 @@
 import {ForecastPanel} from '@/components/ForecastPanel'
 import {useEffect,useMemo,useState} from 'react'
-import {BRIDGE_HTTP,useStore} from '@/lib/store'
+import {selectedMeter,BRIDGE_HTTP,useStore} from '@/lib/store'
 import {Card,CardHead,Stat} from '@/components/ui/ui'
 import {baseOption,EChart,useChartTheme} from '@/components/charts/EChart'
 import {EventLog} from '@/components/EventLog'
 type Day={day:string;kwh:number;coveredHours:number;peakKw:number;samples:number}
 export function StoredAnalytics({seasonal=false}:{seasonal?:boolean}){
- const sn=useStore(s=>s.energyMeter),bridge=useStore(s=>s.bridge),[range,setRange]=useState(seasonal?'365d':'7d'),[days,setDays]=useState<Day[]>([]),[state,setState]=useState('Loading stored readings…'),t=useChartTheme()
+ const sn=useStore(s=>selectedMeter(s)),bridge=useStore(s=>s.bridge),[range,setRange]=useState(seasonal?'365d':'7d'),[days,setDays]=useState<Day[]>([]),[state,setState]=useState('Loading stored readings…'),t=useChartTheme()
  useEffect(()=>{let alive=true;setDays([]);const load=async()=>{if(!BRIDGE_HTTP||bridge!=='open'){setState('Bridge offline. Connect the lab bridge to read its database.');return}try{const r=await fetch(`${BRIDGE_HTTP}/api/analytics/${sn}?range=${range}`);if(!r.ok)throw Error();const j=await r.json();if(alive){setDays(j.daily);setState(j.daily.length?'':'No readings stored in this period yet.')}}catch{if(alive)setState('Stored analytics unavailable.')}};load();const timer=setInterval(load,60000);return()=>{alive=false;clearInterval(timer)}},[sn,range,bridge])
  const groups=useMemo(()=>{const m=new Map<string,{kwh:number;hours:number;days:number}>();for(const d of days){const month=Number(d.day.slice(5,7));const label=month===10?'October / holiday proxy':month>=11||month<=2?'Winter':'Warm season';const v=m.get(label)??{kwh:0,hours:0,days:0};v.kwh+=d.kwh;v.hours+=d.coveredHours;v.days++;m.set(label,v)}return[...m]},[days])
  const total=days.reduce((s,d)=>s+d.kwh,0),hours=days.reduce((s,d)=>s+d.coveredHours,0)

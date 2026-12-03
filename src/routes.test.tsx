@@ -20,3 +20,13 @@ it('renders every project section with live, demo and absent telemetry in both t
   for(const path of paths){const html=renderToString(<MemoryRouter initialEntries={[path]}><Routed/></MemoryRouter>);expect(html,`${theme}/${source}/${path}`).toContain('main');expect(html).not.toContain('This view could not be displayed');const at=html.indexOf('NaN');if(at>=0)throw Error(`${theme}/${source}/${path}: ${html.slice(at-90,at+90)}`)}
  }
 })
+
+it('prioritizes a live transformer, falls back to a reporting building, and honors manual selection',async()=>{
+ const {useStore,selectedMeter,MAIN_SN}=await import('./lib/store')
+ const t=Date.now()
+ const meter=(timestamp:number)=>({latest:{t:timestamp,va:230,vb:230,vc:230,ia:1,ib:1,ic:1,pfa:1,pfb:1,pfc:1},history:[],receivedAt:timestamp})
+ const s={...useStore.getState(),adapter:'mqtt' as const,bridge:'open' as const,broker:'LIVE',now:t,energyMeter:'auto',meters:{[MAIN_SN]:meter(t-86400000),'block-8':meter(t)}}
+ expect(selectedMeter(s)).toBe('block-8')
+ expect(selectedMeter({...s,energyMeter:MAIN_SN})).toBe(MAIN_SN)
+ expect(selectedMeter({...s,meters:{...s.meters,[MAIN_SN]:meter(t)}})).toBe(MAIN_SN)
+})

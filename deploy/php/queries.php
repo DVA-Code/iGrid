@@ -127,7 +127,7 @@ function forecast(PDO $db, string $sn): array {
         $means = array_map(static fn($sum,$count) => $sum / $count, $sums, $counts);
         $mean = $means[localHour($now)];
         $ratio = $mean > 0 ? max(0.5, min(2, $latest['pKw'] / $mean)) : 1;
-        for ($k=1; $k<=12; $k++) {
+        for ($k=1; $k<=96; $k++) {
             $t = $now + $k * 900000;
             $points[] = ['t'=>$t,'p'=>$means[localHour($t)]*$ratio];
         }
