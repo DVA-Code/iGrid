@@ -113,8 +113,8 @@ These are software verification results. Field accuracy for thermal response, fe
 | Dr. Samundra Gurung | Lab Lead · Assistant Professor, Kathmandu University |
 | [Saujan Prakash Niroula](https://github.com/sauzanniraula) | System design and implementation · Research Assistant Intern · Undergraduate EEE, Kathmandu University |
 | Shirish Khadka | Research Assistant Intern · Undergraduate EEE, Kathmandu University |
-| Sakhchyam Sharma | Research Assistant Intern · Undergraduate EEE, Kathmandu University |
-| Ronnen Acharya | Research Assistant Intern · Undergraduate EEE, Kathmandu University |
+| Sakchhyam Sharma | Research Assistant Intern · Undergraduate EEE, Kathmandu University |
+| Ronen Scharya | Research Assistant Intern · Undergraduate EEE, Kathmandu University |
 | Shubham Bhandari | Research Assistant Intern · Undergraduate EEE, Kathmandu University |
 
 ## Future work and conclusion

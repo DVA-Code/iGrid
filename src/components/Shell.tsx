@@ -5,10 +5,19 @@ import {METERS,meterStatus,useStore,connectionReason} from '@/lib/store'
 import {IconMoon,IconSun,Logo,PROJECT_ICON} from './ui/icons'
 import {Icon} from './ui/symbols'
 
-function NepalFlag(){return <svg className="nepal-flag" width="20" height="26" viewBox="0 0 28 36" aria-hidden="true"><path d="M2 2v32h23L10 18h13Z" fill="#ce2441" stroke="#244b87" strokeWidth="2"/><path d="M6 10a4 4 0 0 0 7 1 4 4 0 0 1-7-1" fill="white"/><path d="m9 22 1 2 2-1-.3 2 2 1-2 1 .3 2-2-1-1 2-1-2-2 1 .3-2-2-1 2-1-.3-2 2 1Z" fill="white"/></svg>}
+function NepalFlag() {
+ return <svg className="nepal-flag" width="25" height="32" viewBox="0 0 40 50" role="img" aria-label="Flag of Nepal">
+  <path d="M2 2 L36 25 H18 L37 47 H2 Z" fill="#dc143c" stroke="#17378a" strokeWidth="2.2"/>
+  <g fill="white">
+   <polygon points="11.0,13.6 12.0,15.1 13.8,14.7 13.4,16.5 14.9,17.5 13.4,18.5 13.8,20.3 12.0,19.9 11.0,21.4 10.0,19.9 8.2,20.3 8.6,18.5 7.1,17.5 8.6,16.5 8.2,14.7 10.0,15.1"/>
+   <path d="M5.5 15 Q11 23 16.5 15 A5.6 6.6 0 0 1 5.5 15Z"/>
+   <polygon points="12.0,29.6 13.1,31.9 15.2,30.5 15.0,33.0 17.5,32.8 16.1,34.9 18.4,36.0 16.1,37.1 17.5,39.2 15.0,39.0 15.2,41.5 13.1,40.1 12.0,42.4 10.9,40.1 8.8,41.5 9.0,39.0 6.5,39.2 7.9,37.1 5.6,36.0 7.9,34.9 6.5,32.8 9.0,33.0 8.8,30.5 10.9,31.9"/>
+  </g>
+ </svg>
+}
 function ResearchStrip({paused,onToggle,now}:{paused:boolean;onToggle:()=>void;now:number}){
  const items=['Energy analytics','Transformer thermal','Live grid map']
- return <div className="research-strip"><div className="strip-window" role="group" aria-label={['Grid Modernization Laboratory', ...items].join(' · ')}><div className={`strip-track ${paused?'is-paused':''}`} aria-hidden="true">{[0,1].map(copy=><div className="strip-copy" key={copy}><span><Logo height={27} plate/><i/></span>{items.map(item=><span key={item}>{item}<i/></span>)}</div>)}</div></div><div className="strip-clock"><NepalFlag/><time dateTime={new Date(now).toISOString()}>{new Date(now).toLocaleTimeString('en-US',{timeZone:'Asia/Kathmandu',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}</time><span>NPT</span></div><button className="strip-pause" onClick={onToggle} aria-label={paused?'Resume animations':'Pause animations'} aria-pressed={paused}><Icon name={paused?'play_arrow':'pause'} size={18}/></button></div>
+ return <div className="research-strip"><div className="strip-window" role="group" aria-label={['Grid Modernization Laboratory', ...items].join(' · ')}><div className={`strip-track ${paused?'is-paused':''}`}>{[0,1].map(copy=><div className="strip-copy" key={copy} aria-hidden={copy === 1 || undefined}><span><Logo height={27} plate/><i/></span><span><a href="https://rdi.ku.edu.np/" tabIndex={copy === 0 ? 0 : -1}>Funded by RDI, Kathmandu University</a><i/></span>{items.map(item=><span key={item}>{item}<i/></span>)}</div>)}</div></div><div className="strip-clock"><NepalFlag/><time dateTime={new Date(now).toISOString()}>{new Date(now).toLocaleTimeString('en-US',{timeZone:'Asia/Kathmandu',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}</time><span>NPT</span></div><button className="strip-pause" onClick={onToggle} aria-label={paused?'Resume animations':'Pause animations'} aria-pressed={paused}><Icon name={paused?'play_arrow':'pause'} size={18}/></button></div>
 }
 export function AppFrame({children}:{children:ReactNode}){
  const s=useStore(),{pathname}=useLocation(),project=PROJECTS.find(p=>pathname.startsWith(p.route)),live=METERS.filter(m=>meterStatus(s,m.sn)==='LIVE').length

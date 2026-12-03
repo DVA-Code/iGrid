@@ -8,7 +8,7 @@ export const teams:{id:string;name:string;period:string;members:Person[]}[]=[
  {id:'igrid',name:'IGrid project team',period:'May 2025 – April 2026',members:[
  person('Saujan Prakash Niroula','Research Assistant Intern',ug,'Saujan-Niraula.jpeg'),
  person('Shirish Khadka','Research Assistant Intern',ug,'Shrish-Khadka.jpg'),
- person('Sakhchyam Sharma','Research Assistant Intern',ug,'Sakchyam-Sharma.jpg'),
- person('Ronnen Acharya','Research Assistant Intern',ug,'Ronen-Acharya.jpeg'),
+ person('Sakchhyam Sharma','Research Assistant Intern',ug,'Sakchyam-Sharma.jpg'),
+ person('Ronen Scharya','Research Assistant Intern',ug,'Ronen-Acharya.jpeg'),
  person('Shubham Bhandari','Research Assistant Intern',ug,'Shubham_Photo.jpg')]},
 ]
