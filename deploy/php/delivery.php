@@ -17,7 +17,7 @@ final class CollectorSink {
         $dest = parse_url($url);
         if (!is_array($dest) || ($dest['scheme'] ?? '') !== 'https' || empty($dest['host']) ||
             isset($dest['user']) || isset($dest['pass']) || isset($dest['query']) || isset($dest['fragment']) ||
-            ($dest['path'] ?? '') !== '/system/api/ingest' || !extension_loaded('curl')) {
+            ($dest['path'] ?? '') !== '/iGrid/api/ingest' || !extension_loaded('curl')) {
             throw new RuntimeException('Invalid HTTPS relay configuration');
         }
         $this->key = trim(file_get_contents(privateDir().'/relay.key'));

@@ -1,0 +1,15 @@
+<!-- Merge the style into the lab page head and the list item into its navigation list. -->
+<style id="gml-tools-style">
+.gml-tools{position:relative;align-self:center}.gml-tools summary{cursor:pointer;list-style:none;font:inherit;color:#145842;padding:5px 12px;border:1px solid #80bca788;border-radius:9px;background:linear-gradient(125deg,#effff8df,#b9ebd8cc);box-shadow:inset 0 1px #fff;white-space:nowrap}
+.gml-tools summary::-webkit-details-marker{display:none}.gml-tools summary::after{content:"\2726";display:inline-block;margin-left:.4em;color:#348c70}
+.gml-tools summary:hover::after,.gml-tools summary:focus-visible::after{animation:gml-glint .6s ease-in-out}
+@keyframes gml-glint{50%{transform:rotate(35deg) scale(1.4);color:#087653;text-shadow:0 0 6px #99efb5}}
+.gml-tools .gml-tools-panel{position:absolute;top:100%;right:0;min-width:145px;z-index:10;padding:5px;background:#f3fff9;border:1px solid #b6d7c8;border-radius:10px;box-shadow:0 8px 20px #193e3024}
+.gml-tools .gml-tools-panel a{display:block;padding:8px 12px;color:#204c40;border-radius:6px}.gml-tools .gml-tools-panel a:hover,.gml-tools .gml-tools-panel a:focus-visible{background:#d6f1e4}.gml-tools .gml-tools-panel a::after{display:none}
+@media(max-width:768px){.gml-tools .gml-tools-panel{position:static}}
+@media(prefers-reduced-motion:reduce){.gml-tools summary:hover::after,.gml-tools summary:focus-visible::after{animation:none}}
+@media(min-width:901px){.glass-nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:clamp(10px,1.5vw,28px);padding-inline:clamp(15px,3vw,60px)}.glass-nav .nav-links{display:flex;align-items:center;justify-content:center;gap:clamp(9px,1.3vw,24px);margin:0;padding:0}.glass-nav .nav-links>li,.glass-nav .btn-glow{white-space:nowrap}.glass-nav .hamburger{display:none}}
+@media(max-width:900px){.glass-nav .nav-links{top:100%;max-height:calc(100dvh - 70px);overflow-y:auto;visibility:hidden;gap:12px}.glass-nav .nav-links.mobile-active{visibility:visible}.gml-tools .gml-tools-panel{position:static;margin-top:4px}}
+.glass-nav{z-index:2000}.gml-tools summary{display:flex;align-items:center;min-height:36px}.team-social{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:.5em;width:28px;height:28px;border-radius:5px;background:#0a66c2;color:#fff!important;font:700 16px Arial;text-decoration:none}
+</style>
+<li class="gml-tools"><details><summary>Tools</summary><div class="gml-tools-panel"><a href="/iGrid">IGrid</a><a href="https://dvacore.ku.edu.np/">DVAcore</a><a href="https://dva.ku.edu.np/distview/">DVA full</a></div></details></li>

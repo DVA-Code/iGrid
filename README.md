@@ -4,9 +4,18 @@
 
 **A campus distribution grid, seen through seven three-phase meters.** iGrid connects the main transformer and six building meters to a research dashboard from the Grid Modernization Laboratory (GML), Kathmandu University, Dhulikhel. A researcher can follow a change in transformer demand, compare it with individual building loads, and inspect the readings behind the map.
 
-**[Open the live dashboard ↗](https://gmlab.ku.edu.np/system/)** · [Transformer thermal](https://gmlab.ku.edu.np/system/#/thermal) · [Energy analytics](https://gmlab.ku.edu.np/system/#/energy) · [Campus map](https://gmlab.ku.edu.np/system/#/map) · [People](https://gmlab.ku.edu.np/system/#/people)
+**[Open the live dashboard ↗](https://gmlab.ku.edu.np/iGrid/)** · [Transformer thermal](https://gmlab.ku.edu.np/iGrid/#/thermal) · [Energy analytics](https://gmlab.ku.edu.np/iGrid/#/energy) · [Campus map](https://gmlab.ku.edu.np/iGrid/#/map) · [People](https://gmlab.ku.edu.np/iGrid/#/people)
 
 **Project period** May 2025–April 2026 · **Status** Completed · **Funding** RDI, Kathmandu University
+
+## Deployment v1.0
+
+| Platform | Package | Contents |
+| --- | --- | --- |
+| cPanel | [Download ZIP](iGrid-cPanel.zip?raw=true) | Built dashboard, Apache routing, private PHP API and runtime libraries |
+| VPS through Guacamole | [Download ZIP](iGrid-VPS-Guacamole.zip?raw=true) | MQTT worker, systemd user units, nginx dashboard and installer |
+
+Each ZIP contains the full developer project in `developer/`, synthetic configuration examples and the operations manual. Production identities, relay keys and telemetry databases are provisioned privately. 
 
 ## Research objectives
 
@@ -73,7 +82,7 @@ flowchart TD
 
 | Layer | Language and location | Connection and responsibility |
 | --- | --- | --- |
-| Dashboard shell | React, TypeScript/TSX and CSS in [src/App.tsx](src/App.tsx), [src/components](src/components) and [src/workspace.css](src/workspace.css) | Hash routes select pages beneath `/system/`. Vite compiles them into static HTML, JavaScript and CSS. |
+| Dashboard shell | React, TypeScript/TSX and CSS in [src/App.tsx](src/App.tsx), [src/components](src/components) and [src/workspace.css](src/workspace.css) | Hash routes select pages beneath `/iGrid/`. Vite compiles them into static HTML, JavaScript and CSS. |
 | Browser data access | TypeScript in [telemetry.ts](src/lib/telemetry.ts), [store.ts](src/lib/store.ts), [history.ts](src/lib/history.ts) and [useLive.ts](src/lib/useLive.ts) | Polls the same-origin PHP status API, checks freshness, maintains selected-meter state and requests history for the active time window. |
 | Thermal | [pages/thermal](src/pages/thermal) and [models/thermal.ts](src/lib/models/thermal.ts) | Reads the main-transformer snapshot and history. The browser evaluates the regression and renders its inputs, simulation and trend. |
 | Energy | [pages/energy](src/pages/energy) and [models/energy.ts](src/lib/models/energy.ts) | Combines selected-meter state with history, analytics and forecast queries. ECharts renders the charts. |
@@ -96,7 +105,7 @@ php deploy/php/tests/telemetry.php
 
 For a local UI session, run `npm run dev` and select **Demo dataset** in the dashboard. To collect real measurements, the operator provisions the meter registry and collector settings privately. The example files in [deploy/php](deploy/php) describe the formats.
 
-**Web deployment.** Serve the contents of `dist/` and both files from `deploy/php/public/` (including `.htaccess`) at `/system/` with HTTPS and Apache-compatible rewrites. Place the PHP service files and their Composer `vendor/` directory in `gml-php/` beside the document root. The sibling `gml-private/` directory holds the operator-supplied `meters.json`, `collector.php` settings and writable SQLite file. Supervise the CLI worker at `gml-php/collector.php`. The browser needs only the public site URL.
+**Web deployment.** Serve the contents of `dist/` and both files from `deploy/php/public/` (including `.htaccess`) at `/iGrid/` with HTTPS and Apache-compatible rewrites. Place the PHP service files and their Composer `vendor/` directory in `gml-php/` beside the document root. The sibling `gml-private/` directory holds the operator-supplied `meters.json`, `collector.php` settings and writable SQLite file. Supervise the CLI worker at `gml-php/collector.php`. The browser needs only the public site URL.
 
 ## Results and interpretation
 
@@ -127,4 +136,4 @@ iGrid provides a common measurement record for three questions about the campus 
 
 Original iGrid materials are published with all rights reserved. Copying protected material into another project, redistributing it, or selling it requires prior written permission unless an existing license or applicable law permits the use. The notice explains earlier MIT grants and third-party rights. [Read the full permissions notice](LICENSE).
 
-[Visit the dashboard](https://gmlab.ku.edu.np/system/) · [Grid Modernization Laboratory](https://gmlab.ku.edu.np/) · [License](LICENSE)
+[Visit the dashboard](https://gmlab.ku.edu.np/iGrid/) · [Grid Modernization Laboratory](https://gmlab.ku.edu.np/) · [License](LICENSE)

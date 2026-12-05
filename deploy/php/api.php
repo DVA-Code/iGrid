@@ -64,8 +64,8 @@ function handleApi(): array {
     if (!in_array(strtolower($_SERVER['HTTPS'] ?? ''), ['on','1'], true)) {
         return [403, ['error'=>'HTTPS required']];
     }
-    if (!str_starts_with($uri[0], '/system/api/')) { return [404, ['error'=>'Not found']]; }
-    $path = substr($uri[0], strlen('/system/api/'));
+    if (!preg_match('~^/iGrid/api/(.*)$~D', $uri[0], $route)) { return [404, ['error'=>'Not found']]; }
+    $path = $route[1];
     if ($path === 'ingest') {
         if ($method !== 'POST') { header('Allow: POST'); return [405,['error'=>'POST required']]; }
         parameters($query, []);
